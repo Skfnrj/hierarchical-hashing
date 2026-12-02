@@ -12,8 +12,8 @@ void benchmark(const std::string& name, HashFunction& algorithm,
                 const std::string& input, int repetitions){
     std::vector<double> times;
 
-    //Use one byte of each digest so the result is used
-    volatile char digest_byte = algorithm.hash(input).front();//Warm-up
+    //Run one hash before timing starts
+    volatile char digest_byte = algorithm.hash(input).front();//Warm-up, stays outside the measurements
 
     for(int batch = 0; batch < 5; batch++){
         auto start = std::chrono::steady_clock::now();
@@ -59,6 +59,10 @@ int main(){
 
     benchmark("SHA-256", sha, large, 20);
     benchmark("BLAKE2s-256", blake, large, 20);
+
+    const std::string extra_large(100 * 1024 * 1024, 'a');
+    benchmark("SHA-256", sha, extra_large, 5);
+    benchmark("BLAKE2s-256", blake, extra_large, 5);
 
     return 0;
     }
